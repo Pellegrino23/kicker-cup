@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kicker Cup">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Kicker Cup</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b293b;--panel2:#24364b;--text:#f4f7fb;--muted:#aab8c9;--accent:#5ee0a0;--line:#34465c;--danger:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101827,#17263a);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;max-width:760px;margin:auto}
+h1{font-size:29px;margin:0 0 4px;letter-spacing:-.7px}header p{margin:0;color:var(--muted);font-size:14px}
+main{max-width:760px;margin:auto;padding:0 14px calc(32px + env(safe-area-inset-bottom))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0002}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0 6px}
+textarea,input,select{width:100%;border:1px solid var(--line);background:#101b2a;color:var(--text);border-radius:11px;padding:12px;font:inherit}
+textarea{min-height:190px;resize:vertical}
+button{border:0;border-radius:12px;padding:13px 15px;font:600 15px inherit;background:var(--accent);color:#082116;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.muted{color:var(--muted);font-size:13px;line-height:1.45}.pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#284b40;color:#a8f4ca;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
+.team{background:var(--panel2);padding:11px;border-radius:13px;min-height:74px}.team small{display:block;color:var(--muted);margin-bottom:5px}
+.match{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}
+.matchtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.scoreline{display:grid;grid-template-columns:1fr 54px 18px 54px 1fr;gap:7px;align-items:center}
+.teamname{font-size:13px;line-height:1.3}.teamname:last-child{text-align:right}
+.scoreline input{text-align:center;padding:10px 4px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}td.num,th.num{text-align:right}
+.winner{border:1px solid #3c8767;background:#173c31;border-radius:14px;padding:14px}
+.hidden{display:none!important}.tabrow{display:flex;gap:8px;overflow:auto;padding:4px 0 10px}.tabrow button{white-space:nowrap}
+select{padding:10px}.notice{padding:11px;border-radius:12px;background:#2c3b4e;color:#d5e1ee;font-size:13px;line-height:1.4}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<header><h1>⚽ Kicker Cup</h1><p>Euer Kickerabend – Teams auslosen, Spiele erfassen, Sieger feiern.</p></header>
+<main>
+<section id="setup" class="card">
+<h2>Spieler verwalten</h2>
+<label for="players">Ein Spieler pro Zeile</label>
+<textarea id="players" placeholder="z. B. Alex&#10;Ben&#10;Chris"></textarea>
+<div class="muted" id="playerCount">0 Spieler eingetragen</div>
+<div class="actions" style="margin-top:12px"><button id="savePlayers">Spielerliste speichern</button><button class="secondary" id="startRound">Neue Runde starten</button></div>
+<p class="muted">Die Spielerliste bleibt auf diesem Gerät gespeichert. Ihr könnt jederzeit Namen ergänzen oder ändern.</p>
+</section>
+<section id="game" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="roundTitle">Runde 1</h2><span class="pill" id="progress">0 / 0 Spiele</span></div>
+<h3>Ausgeloste Teams</h3><div id="teams" class="grid"></div>
+<div id="oddHelp" class="notice hidden" style="margin-top:12px"></div>
+</div>
+<div class="card"><h2>Spielplan – jeder gegen jeden</h2><p class="muted">Tragt nach jedem Spiel die Tore ein. Die Tabelle aktualisiert sich automatisch.</p><div id="matches"></div></div>
+<div class="card"><h2>Tabelle</h2><div id="standings"></div><div id="winner"></div></div>
+<div class="card">
+<div class="actions"><button id="nextRound" disabled>Neue Runde auslosen</button><button class="secondary" id="editPlayers">Spielerliste bearbeiten</button></div>
+</div>
+</section>
+<section id="history" class="card">
+<h2>Frühere Runden</h2><div id="historyList" class="muted">Noch keine abgeschlossenen Runden.</div>
+</section>
+<footer>Die Daten bleiben lokal auf diesem Gerät gespeichert.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let state={players:[],round:0,teams:[],matches:[],history:[]};
+try{const saved=JSON.parse(localStorage.getItem('kickerCupState')||'null');if(saved)state={...state,...saved}}catch(e){}
+function persist(){localStorage.setItem('kickerCupState',JSON.stringify(state));}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function parsePlayers(){return $('players').value.split('\n').map(x=>x.trim()).filter(Boolean)}
+function updateCount(){$('playerCount').textContent=parsePlayers().length+' Spieler eingetragen'}
+$('players').value=state.players.join('\n');updateCount();$('players').addEventListener('input',updateCount);
+$('savePlayers').onclick=()=>{const p=parsePlayers();if(p.length<4){alert('Bitte mindestens 4 Spieler eintragen.');return}if(new Set(p.map(x=>x.toLowerCase())).size!==p.length){alert('Bitte jeden Namen nur einmal verwenden.');return}state.players=p;persist();alert('Spielerliste gespeichert.');};
+function makeTeams(){
+ const p=shuffle(state.players);let teams=[];
+ for(let i=0;i+1<p.length;i+=2)teams.push([p[i],p[i+1]]);
+ let extra=p.length%2?p[p.length-1]:null;
+ // Odd player: a rotating "borrowed partner" is assigned per match in the round.
+ // The player selects a temporary partner from another team before each game.
+ state.extra=extra;state.teams=teams;
+ state.matches=[];
+ for(let i=0;i<teams.length;i++)for(let j=i+1;j<teams.length;j++)
+   state.matches.push({i,j,a:'',b:'',borrow:null});
+ if(extra){state.matches.forEach(m=>m.borrow='');}
+}
+function startRound(){
+ if(state.players.length<4){alert('Bitte mindestens 4 Spieler speichern.');return}
+ state.round++;makeTeams();persist();render();$('setup').classList.add('hidden');$('game').classList.remove('hidden');
+}
+$('startRound').onclick=()=>{const p=parsePlayers();if(p.length<4){alert('Bitte mindestens 4 Spieler eintragen.');return}if(new Set(p.map(x=>x.toLowerCase())).size!==p.length){alert('Doppelte Namen bitte korrigieren.');return}state.players=p;persist();startRound()};
+function score(m){return m.a!==''&&m.b!==''&&Number.isFinite(+m.a)&&Number.isFinite(+m.b)}
+function calc(){
+ return state.teams.map((t,i)=>{let w=0,d=0,l=0,gf=0,ga=0,played=0;state.matches.forEach(m=>{if(!score(m))return;if(m.i!==i&&m.j!==i)return;let own=m.i===i?+m.a:+m.b,opp=m.i===i?+m.b:+m.a;played++;gf+=own;ga+=opp;if(own>opp)w++;else if(own===opp)d++;else l++});return{i,w,d,l,gf,ga,pts:3*w+d,played}}).sort((a,b)=>b.pts-a.pts||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf);
+}
+function render(){
+ $('roundTitle').textContent='Runde '+state.round;
+ $('teams').innerHTML=state.teams.map((t,i)=>`<div class="team"><small>TEAM ${i+1}</small><b>${esc(t[0])}</b><br>${esc(t[1])}</div>`).join('');
+ $('oddHelp').classList.toggle('hidden',!state.extra);
+ if(state.extra)$('oddHelp').innerHTML=`<b>${esc(state.extra)} ist der freie Spieler.</b><br>Bei ungerader Spielerzahl muss vor einem Spiel ein Partner ausgeliehen werden. Wählt dafür im jeweiligen Spiel einen Spieler aus einem anderen Team. Der ausgeliehene Spieler spielt in diesem Match zusätzlich mit dem freien Spieler.`;
+ $('matches').innerHTML=state.matches.map((m,k)=>`<div class="match"><div class="matchtop"><b>Spiel ${k+1}</b><span class="muted">${score(m)?'Erfasst':'Offen'}</span></div>${state.extra?`<label>Partner für ${esc(state.extra)} in diesem Spiel</label><select data-borrow="${k}"><option value="">Partner auswählen …</option>${state.teams.flatMap((t,ti)=>t.map((n,pi)=>({n,ti}))).filter(x=>x.ti!==m.i&&x.ti!==m.j).map(x=>`<option ${m.borrow===x.n?'selected':''} value="${esc(x.n)}">${esc(x.n)}</option>`).join('')}</select><p class="muted">Hinweis: Der freie Spieler kann pro Spiel einen Spieler aus einem anderen Team ausleihen. Die reguläre Paarung bleibt für die übrigen Spiele bestehen.</p>`:''}<div class="scoreline"><div class="teamname"><b>Team ${m.i+1}</b><br>${esc(state.teams[m.i][0])} / ${esc(state.teams[m.i][1])}</div><input aria-label="Tore Team ${m.i+1}" inputmode="numeric" type="number" min="0" data-score="${k},a" value="${m.a}"><b>:</b><input aria-label="Tore Team ${m.j+1}" inputmode="numeric" type="number" min="0" data-score="${k},b" value="${m.b}"><div class="teamname"><b>Team ${m.j+1}</b><br>${esc(state.teams[m.j][0])} / ${esc(state.teams[m.j][1])}</div></div></div>`).join('');
+ $('matches').querySelectorAll('[data-score]').forEach(el=>el.onchange=()=>{let [k,key]=el.dataset.score.split(',');state.matches[+k][key]=el.value;persist();render()});
+ $('matches').querySelectorAll('[data-borrow]').forEach(el=>el.onchange=()=>{state.matches[+el.dataset.borrow].borrow=el.value;persist();render()});
+ const done=state.matches.filter(score).length;$('progress').textContent=`${done} / ${state.matches.length} Spiele`;
+ const rows=calc();$('standings').innerHTML=`<table><thead><tr><th>Pl.</th><th>Team</th><th class="num">S</th><th class="num">U</th><th class="num">N</th><th class="num">Pkt.</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>Team ${r.i+1}</b><br><span class="muted">${esc(state.teams[r.i].join(' / '))}</span></td><td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num"><b>${r.pts}</b></td></tr>`).join('')}</tbody></table><p class="muted">Sieg 3 Punkte · Unentschieden 1 Punkt · Niederlage 0 Punkte. Bei Gleichstand entscheidet die Tordifferenz.</p>`;
+ const complete=done===state.matches.length&&state.matches.length>0;
+ $('nextRound').disabled=!complete;
+ if(complete){const top=rows.filter(r=>r.pts===rows[0].pts&&r.gf-r.ga===rows[0].gf-rows[0].ga);$('winner').innerHTML=`<div class="winner"><h3>🏆 ${top.length>1?'Gleichstand':'Sieger der Runde '+state.round}</h3>${top.map(r=>`<b>Team ${r.i+1}: ${esc(state.teams[r.i].join(' & '))}</b>`).join('<br>')}</div>`;if(!state.history.some(h=>h.round===state.round)){state.history.push({round:state.round,teams:state.teams,matches:state.matches});persist();}}else $('winner').innerHTML='';
+ renderHistory();
+}
+function renderHistory(){
+ $('historyList').innerHTML=state.history.length?state.history.slice().reverse().map(h=>{let scores=h.matches.filter(score).length;return `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>Runde ${h.round}</b> <span class="muted">· ${scores} Spiele</span><br><span class="muted">${h.teams.map((t,i)=>`Team ${i+1}: ${esc(t.join(' / '))}`).join(' · ')}</span></div>`}).join(''):'Noch keine abgeschlossenen Runden.';
+}
+$('nextRound').onclick=()=>{state.history.push({round:state.round,teams:state.teams,matches:state.matches});state.round++;makeTeams();persist();render();};
+$('editPlayers').onclick=()=>{$('players').value=state.players.join('\n');updateCount();$('game').classList.add('hidden');$('setup').classList.remove('hidden');};
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+if(state.round&&state.teams.length){$('setup').classList.add('hidden');$('game').classList.remove('hidden');render()}else renderHistory();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
